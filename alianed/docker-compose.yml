@@ -1,0 +1,50 @@
+# AlianeD · E-edicion-hyperframes. En Dokploy: app Compose con este repo, ruta del compose: alianed/docker-compose.yml.
+# La imagen se construye desde el código de este repo (no desde npm). Sin dominio ni puertos publicados.
+x-logging: &default-logging
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
+services:
+  hyperframes:
+    <<: *default-logging
+    build:
+      context: ..
+      dockerfile: alianed/Dockerfile
+    restart: unless-stopped
+    init: true
+    mem_limit: 4g
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+    # Solo red interna de Dokploy, donde vive el render-worker de Factory Video. Sin `ports`.
+    networks:
+      dokploy-network:
+        aliases:
+          - hyperframes
+    expose: ["9847"]
+    environment:
+      # Obligatorio: sin token el servidor no escucha fuera de localhost. Ponlo en las variables de Dokploy.
+      - PRODUCER_AUTH_TOKEN=${HYPERFRAMES_TOKEN:?Falta HYPERFRAMES_TOKEN}
+      # La página que se renderiza no puede llamar a direcciones internas (orquestador, Supabase, Speaches).
+      - PRODUCER_RESTRICT_PAGE_NETWORK=true
+      - PRODUCER_MAX_CONCURRENT_RENDERS=${HYPERFRAMES_RENDERS_A_LA_VEZ:-1}
+      - PRODUCER_OUTPUT_ARTIFACT_TTL_MS=${HYPERFRAMES_TTL_MS:-900000}
+      - HYPERFRAMES_NO_TELEMETRY=1
+      - DO_NOT_TRACK=1
+    volumes:
+      - hf-renders:/data/renders
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+
+networks:
+  dokploy-network:
+    external: true
+
+volumes:
+  hf-renders:
