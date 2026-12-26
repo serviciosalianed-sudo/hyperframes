@@ -34,6 +34,10 @@ services:
     environment:
       # Obligatorio: sin token el servidor no escucha fuera de localhost. Ponlo en las variables de Dokploy.
       - PRODUCER_AUTH_TOKEN=${HYPERFRAMES_TOKEN:?Falta HYPERFRAMES_TOKEN}
+      # Opcionales: una clave por quien llama, para contar renders por separado y cambiar una sin romper la otra.
+      # Factory Video (render-worker) y los agentes (Claude, Antigravity). Cada una, distinta y de 24+ caracteres.
+      - HYPERFRAMES_TOKEN_FV=${HYPERFRAMES_TOKEN_FV:-}
+      - HYPERFRAMES_TOKEN_AGENTES=${HYPERFRAMES_TOKEN_AGENTES:-}
       # La página que se renderiza no puede llamar a direcciones internas (orquestador, Supabase, Speaches).
       - PRODUCER_RESTRICT_PAGE_NETWORK=true
       # Un render a la vez; los demás esperan en fila (FIFO).
