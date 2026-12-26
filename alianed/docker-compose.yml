@@ -15,11 +15,16 @@ services:
       dockerfile: alianed/Dockerfile
     restart: unless-stopped
     init: true
-    mem_limit: 4g
-    deploy:
-      resources:
-        limits:
-          memory: 4G
+    # Límites para que un render no se coma el servidor (Factory Video, Filmy Flow y Supabase viven ahí).
+    # Memoria: Chrome + ffmpeg con un render 1080x1920 a la vez usan ~1,5–2,5 GB; 4 GB deja margen.
+    #   Servidor de 8 GB → 3g · 16 GB → 4g (por defecto) · 32 GB o más → 6g.
+    # CPU: 2 núcleos por defecto; más núcleos = render más rápido, pero menos para lo demás.
+    mem_limit: ${HYPERFRAMES_MEMORIA:-4g}
+    memswap_limit: ${HYPERFRAMES_MEMORIA:-4g}
+    cpus: ${HYPERFRAMES_CPUS:-2}
+    pids_limit: 512
+    # Chrome corre con --disable-dev-shm-usage (usa /tmp), así que 256 MB de /dev/shm sobran.
+    shm_size: 256m
     # Solo red interna de Dokploy, donde vive el render-worker de Factory Video. Sin `ports`.
     networks:
       dokploy-network:
@@ -41,6 +46,7 @@ services:
       - HYPERFRAMES_NO_TELEMETRY=1
       - DO_NOT_TRACK=1
     volumes:
+      # Videos terminados mientras se descargan (se borran solos a los 15 min, HYPERFRAMES_TTL_MS).
       - hf-renders:/data/renders
     security_opt:
       - no-new-privileges:true
