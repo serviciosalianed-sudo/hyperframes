@@ -8,9 +8,9 @@
  *      el nuevo se rechaza con 429 y Retry-After (el que llama reintenta).
  *   2. Tiempo máximo por pedido: todo render lleva maxRenderMs, como mucho
  *      HYPERFRAMES_MAX_RENDER_MS. Si pasa ese tiempo, el servidor lo corta.
- *   3. Varias claves con nombre: la principal (HYPERFRAMES_TOKEN) y, si se
- *      ponen, HYPERFRAMES_TOKEN_FV (Factory Video) y HYPERFRAMES_TOKEN_AGENTES
- *      (Claude, Antigravity). Todas comparten la misma fila.
+ *   3. Dos claves con nombre: HYPERFRAMES_TOKEN es la de Factory Video (la que
+ *      ya usa su render-worker) y HYPERFRAMES_AGENT_TOKEN, opcional, la de
+ *      Claude, Antigravity u otro agente. Las dos comparten la misma fila.
  *   4. Cuentas por clave en GET /alianed/metricas (con cualquier clave válida)
  *      y una carpeta de salida por clave dentro del volumen de renders, que
  *      se limpia sola pasado HYPERFRAMES_TTL_MS.
@@ -60,8 +60,7 @@ export interface ConfigFila {
 }
 
 const CLAVES_EXTRA: Array<[variable: string, nombre: string]> = [
-  ["HYPERFRAMES_TOKEN_FV", "fv"],
-  ["HYPERFRAMES_TOKEN_AGENTES", "agentes"],
+  ["HYPERFRAMES_AGENT_TOKEN", "agentes"],
 ];
 
 export function clavesDesdeEnv(env: NodeJS.ProcessEnv): Clave[] {
@@ -69,7 +68,7 @@ export function clavesDesdeEnv(env: NodeJS.ProcessEnv): Clave[] {
   if (principal.length < 24) {
     throw new Error("PRODUCER_AUTH_TOKEN debe tener al menos 24 caracteres");
   }
-  const claves: Clave[] = [{ nombre: "principal", valor: principal }];
+  const claves: Clave[] = [{ nombre: "factory-video", valor: principal }];
   for (const [variable, nombre] of CLAVES_EXTRA) {
     const valor = env[variable]?.trim();
     if (!valor) continue;

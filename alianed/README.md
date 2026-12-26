@@ -61,12 +61,12 @@ Las tres variables se pueden cambiar en Dokploy sin tocar el código.
 
 ## Una clave por quien llama
 
-- `HYPERFRAMES_TOKEN`: la clave principal, obligatoria. Sigue funcionando igual que antes.
-- `HYPERFRAMES_TOKEN_FV` (opcional): clave solo para Factory Video. En el render-worker se pone en su
-  variable `HYPERFRAMES_TOKEN`.
-- `HYPERFRAMES_TOKEN_AGENTES` (opcional): clave para Claude, Antigravity u otro agente.
+- `HYPERFRAMES_TOKEN`: clave de **Factory Video**, obligatoria. Es la misma que tiene su render-worker en
+  `HYPERFRAMES_TOKEN`; no hay que cambiar nada allí.
+- `HYPERFRAMES_AGENT_TOKEN` (opcional): clave general para Claude, Antigravity u otro agente. Distinta de la otra.
 
-Todas comparten la misma fila. Cada clave guarda sus videos en su carpeta del volumen (`/data/renders/fv`,
-`/data/renders/agentes`, `/data/renders/principal`), que se vacía sola a los 15 minutos. `GET /alianed/metricas`,
-con cualquier clave válida, dice cuántos renders pidió, terminó, falló o se rechazaron por fila llena cada una
-(se reinicia al reiniciar el contenedor). Los registros dicen el nombre de la clave, nunca su valor.
+Las dos comparten la misma fila. Cada clave guarda sus videos en su carpeta del volumen
+(`/data/renders/factory-video`, `/data/renders/agentes`), que se vacía sola a los 15 minutos.
+`GET /alianed/metricas`, con cualquiera de las dos claves, dice cuántos renders pidió, terminó, falló o se
+rechazaron por fila llena cada una (se reinicia al reiniciar el contenedor). Los registros dicen el nombre de la
+clave, nunca su valor.
