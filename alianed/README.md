@@ -49,3 +49,12 @@ El contenedor arranca `alianed/fila.ts`: una puerta delante del servidor oficial
 - `GET /render/queue` (con token) dice cuántos hay trabajando y esperando.
 
 Las tres variables se pueden cambiar en Dokploy sin tocar el código.
+
+## Memoria, CPU y volumen
+
+- `HYPERFRAMES_MEMORIA` (por defecto `4g`): tope de RAM del contenedor. Según la RAM del servidor: 8 GB → `3g`,
+  16 GB → `4g`, 32 GB o más → `6g`. Si un render se queda sin memoria, el contenedor se reinicia solo y el pedido falla.
+- `HYPERFRAMES_CPUS` (por defecto `2`): núcleos que puede usar.
+- Volumen `hf-renders`: guarda el MP4 hasta que Factory Video lo descarga; se borra solo a los 15 minutos. Los
+  proyectos que llegan por HTML son temporales y no necesitan volumen.
+- No se monta caché: Chrome y ffmpeg ya vienen dentro de la imagen.
