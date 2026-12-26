@@ -31,7 +31,12 @@ services:
       - PRODUCER_AUTH_TOKEN=${HYPERFRAMES_TOKEN:?Falta HYPERFRAMES_TOKEN}
       # La página que se renderiza no puede llamar a direcciones internas (orquestador, Supabase, Speaches).
       - PRODUCER_RESTRICT_PAGE_NETWORK=true
+      # Un render a la vez; los demás esperan en fila (FIFO).
       - PRODUCER_MAX_CONCURRENT_RENDERS=${HYPERFRAMES_RENDERS_A_LA_VEZ:-1}
+      # Si ya hay tantos esperando, el pedido nuevo recibe 429 y se reintenta luego.
+      - HYPERFRAMES_MAX_EN_FILA=${HYPERFRAMES_MAX_EN_FILA:-3}
+      # Tiempo máximo de un render (ms). El servidor lo corta al pasarlo. 600000 = 10 min.
+      - HYPERFRAMES_MAX_RENDER_MS=${HYPERFRAMES_MAX_RENDER_MS:-600000}
       - PRODUCER_OUTPUT_ARTIFACT_TTL_MS=${HYPERFRAMES_TTL_MS:-900000}
       - HYPERFRAMES_NO_TELEMETRY=1
       - DO_NOT_TRACK=1
