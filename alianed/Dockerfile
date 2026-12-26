@@ -203,10 +203,13 @@ RUN bun run --cwd packages/parsers build \
     && bun run --cwd packages/producer build
 
 # ── Servicio de AlianeD (E · Edición) ────────────────────────────────────────
-# Servidor HTTP oficial de @hyperframes/producer: POST /render con token, GET /outputs/<id>.
+# Servidor HTTP oficial de @hyperframes/producer (POST /render con token, GET /outputs/<id>),
+# detrás de alianed/fila.ts: tope de fila y tiempo máximo por render.
+COPY alianed/fila.ts alianed/fila.ts
 ENV HYPERFRAMES_NO_TELEMETRY=1 DO_NOT_TRACK=1 HYPERFRAMES_NO_CAPTURE_DOTENV=1 NODE_ENV=production \
     PRODUCER_HOST=0.0.0.0 PRODUCER_PORT=9847 PRODUCER_DISABLE_HEALTH_WORKER=1 \
     PRODUCER_RESTRICT_PAGE_NETWORK=true PRODUCER_MAX_CONCURRENT_RENDERS=1 \
+    HYPERFRAMES_MAX_EN_FILA=3 HYPERFRAMES_MAX_RENDER_MS=600000 \
     PRODUCER_PROJECTS_DIR=/data/proyectos PRODUCER_RENDERS_DIR=/data/renders
 
 # Usuario sin privilegios: bun pasa a /usr/local/bin para que lo pueda ejecutar.
@@ -220,4 +223,4 @@ EXPOSE 9847
 HEALTHCHECK --interval=30s --timeout=10s --start-period=30s --retries=5 \
   CMD bun -e "fetch('http://127.0.0.1:9847/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
 WORKDIR /app/packages/producer
-CMD ["bun", "dist/public-server.js"]
+CMD ["bun", "/app/alianed/fila.ts"]

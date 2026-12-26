@@ -5,6 +5,7 @@
 !scripts/package-subpaths.mjs
 !scripts/tsc-build.mjs
 !scripts/rewrite-relative-import-extensions.mjs
+!alianed/fila.ts
 !packages/aws-lambda/package.json
 !packages/aws-lambda/scripts/probe-beginframe.ts
 !packages/aws-lambda/scripts/probe-webgpu-adapter.ts

@@ -37,3 +37,15 @@ existe en el original, así que no choca.
 - Corre como usuario sin privilegios, sin capacidades extra, con 4 GB de RAM y un render a la vez.
 
 Basado en `packages/gcp-cloud-run/Dockerfile` de HeyGen (Apache 2.0).
+
+## Fila y tiempo máximo (para que no se sature)
+
+El contenedor arranca `alianed/fila.ts`: una puerta delante del servidor oficial.
+
+- **Un render a la vez** (`HYPERFRAMES_RENDERS_A_LA_VEZ=1`); los demás esperan en fila, en orden de llegada.
+- **Tope de fila** (`HYPERFRAMES_MAX_EN_FILA=3`): si ya hay 3 esperando, el pedido nuevo recibe `429` con `Retry-After: 60`. Quien llama (Factory Video o Claude) reintenta más tarde.
+- **Tiempo máximo por render** (`HYPERFRAMES_MAX_RENDER_MS=600000`, 10 min): todo pedido lleva `maxRenderMs` como mucho ese valor; si pasa, el servidor lo corta.
+- El token se revisa en la puerta; `/health` queda abierto para el chequeo de salud.
+- `GET /render/queue` (con token) dice cuántos hay trabajando y esperando.
+
+Las tres variables se pueden cambiar en Dokploy sin tocar el código.
