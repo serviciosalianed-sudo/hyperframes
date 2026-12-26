@@ -1,0 +1,39 @@
+# AlianeD · E-edicion-hyperframes
+
+Carpeta propia de AlianeD dentro del fork de HyperFrames. No toca el código de HeyGen, así que el fork se puede
+poner al día con el original sin choques. Construye, **desde este repositorio**, el servidor de render de
+HyperFrames (HTML → MP4) para la etapa **E (Edición)** de Filmy Flow. Lo llama el `render-worker` de Factory Video
+por la red interna de Dokploy; no tiene dominio ni puerto público. Es un motor aparte: se actualiza o se reinicia
+sin tocar Factory Video, y otras líneas de producción pueden usarlo también.
+
+## Desplegar en Dokploy
+
+1. Crear una app **Compose** con el repo `serviciosalianed-sudo/hyperframes`, rama `main`.
+2. Ruta del compose: `alianed/docker-compose.yml`.
+3. En sus variables, poner `HYPERFRAMES_TOKEN` (texto largo y aleatorio, `openssl rand -hex 32`).
+4. Desplegar **sin dominio**. La primera vez tarda (instala dependencias y compila HyperFrames).
+5. En las variables de Factory Video poner `HYPERFRAMES_URL=http://hyperframes:9847` y el mismo `HYPERFRAMES_TOKEN`,
+   y redesplegar. En los registros del render-worker debe salir «HyperFrames configurado».
+
+## Poner al día con HeyGen
+
+Sincronizar `main` con `heygen-com/hyperframes` (sin forzar), leer el diff y redesplegar. La carpeta `alianed/` no
+existe en el original, así que no choca.
+
+## API (la usa el render-worker)
+
+- `GET /health` → `{"status":"ok"}` (sin token).
+- `POST /render` con `Authorization: Bearer <token>` y `{"html": "<!doctype html>…", "quality": "draft|standard|high"}`
+  → `{"success":true,"outputUrl":"/outputs/<id>", …}`.
+- `GET /outputs/<id>` con el mismo token → el MP4 (caduca a los 15 min).
+
+## Seguridad
+
+- Versiones fijadas: el código de este repo, Bun 1.4.4, Chrome Headless Shell y FFmpeg con sha256 (amd64);
+  Playwright 1.61.1 en arm64.
+- Telemetría apagada. No se usa el MCP remoto de HeyGen.
+- Token obligatorio en todo menos `/health`. Sin token responde 401.
+- La página renderizada no puede llamar a direcciones internas (`PRODUCER_RESTRICT_PAGE_NETWORK=true`).
+- Corre como usuario sin privilegios, sin capacidades extra, con 4 GB de RAM y un render a la vez.
+
+Basado en `packages/gcp-cloud-run/Dockerfile` de HeyGen (Apache 2.0).
