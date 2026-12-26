@@ -58,3 +58,15 @@ Las tres variables se pueden cambiar en Dokploy sin tocar el código.
 - Volumen `hf-renders`: guarda el MP4 hasta que Factory Video lo descarga; se borra solo a los 15 minutos. Los
   proyectos que llegan por HTML son temporales y no necesitan volumen.
 - No se monta caché: Chrome y ffmpeg ya vienen dentro de la imagen.
+
+## Una clave por quien llama
+
+- `HYPERFRAMES_TOKEN`: clave de **Factory Video**, obligatoria. Es la misma que tiene su render-worker en
+  `HYPERFRAMES_TOKEN`; no hay que cambiar nada allí.
+- `HYPERFRAMES_AGENT_TOKEN` (opcional): clave general para Claude, Antigravity u otro agente. Distinta de la otra.
+
+Las dos comparten la misma fila. Cada clave guarda sus videos en su carpeta del volumen
+(`/data/renders/factory-video`, `/data/renders/agentes`), que se vacía sola a los 15 minutos.
+`GET /alianed/metricas`, con cualquiera de las dos claves, dice cuántos renders pidió, terminó, falló o se
+rechazaron por fila llena cada una (se reinicia al reiniciar el contenedor). Los registros dicen el nombre de la
+clave, nunca su valor.
